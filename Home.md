@@ -1,6 +1,6 @@
 Welcome to the ansible-role-createuser wiki!
 
-__disable_user.playbook__
+### robo_user.playbook
 ```
 ---
 - name: Create a new Linux user account
@@ -18,7 +18,7 @@ __disable_user.playbook__
         comment: "bitra"
 ```
 
-__create_user.playbook__
+### create_user.playbook
 
 ```
 ---
@@ -37,7 +37,7 @@ __create_user.playbook__
         comment: "bitra"
 ```
 
-__disable_user.playbook__
+### disable_user.playbook
 ```
 ---
 - name: Disable and remove a new Linux user account
