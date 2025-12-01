@@ -85,3 +85,13 @@ ansible-playbook 3_generatessh.yml -e "usern=bitroidsupp"
 ansible-playbook 3_generatessh.yml -e "usern=bitroidprod"
 ansible-playbook 3_generatessh.yml -e "usern=bitroidrel"
 ```
+
+## 4_vault_public.txt
+
+```
+cat /home/bitroidpss/.ssh/id_rsa.pub
+ansible-vault create pss_ssh_key.yml
+public_key: "ssh-rsa TestTestTestTes... bitroidpss@host"
+```
+
+## 5_
