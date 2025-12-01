@@ -90,8 +90,29 @@ ansible-playbook 3_generatessh.yml -e "usern=bitroidrel"
 
 ```
 cat /home/bitroidpss/.ssh/id_rsa.pub
-ansible-vault create pss_ssh_key.yml
+ansible-vault create /var/tmp/pss_ssh_key.yml
 public_key: "ssh-rsa TestTestTestTes... bitroidpss@host"
 ```
 
-## 5_
+## 5_installkeys.yml
+
+```yaml
+- name: install bitroidpss keys to user
+  hosts: localhost
+  remote_user: "{{ usern }}"
+  vars_files:
+    - /var/tmp/pss_ssh_key.yml
+
+  tasks:
+    - name: Install public key of bitroidpss into authorized_keys
+      authorized_key:
+        user: "{{ usern }}"
+        state: present
+        key: "{{ public_key }}"
+```
+
+```shell
+ansible-playbook 5_installkeys.yml -e "usern=bitroidsupp" --ask-vault-pass
+ansible-playbook 5_installkeys.yml -e "usern=bitroidrel" --ask-vault-pass
+ansible-playbook 5_installkeys.yml -e "usern=bitroidprod" --ask-vault-pass
+```
