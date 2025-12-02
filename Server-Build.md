@@ -116,3 +116,65 @@ ansible-playbook 5_installkeys.yml -e "usern=bitroidsupp" --ask-vault-pass
 ansible-playbook 5_installkeys.yml -e "usern=bitroidrel" --ask-vault-pass
 ansible-playbook 5_installkeys.yml -e "usern=bitroidprod" --ask-vault-pass
 ```
+
+## 6_copyjob.yml
+
+```yml
+---
+- name: copy files from .ssh to /var/tmp
+  hosts: localhost
+  become: true
+  become_user: "{{ usern }}"
+  gather_facts: false
+  tasks:
+    - name: create a directory
+      ansible.builtin.file:
+        path: "/var/tmp/{{ usern }}/"
+        state: directory
+        owner: "{{ usern }}"
+        group: "{{ usern }}"
+        mode: "0777"
+
+    - name: copy public key
+      ansible.builtin.copy:
+        src: "/home/{{ usern }}/.ssh/id_rsa.pub"
+        dest: "/var/tmp/{{ usern }}/id_rsa.pub"
+        remote_src: true
+        owner: "{{ usern }}"
+        group: "{{ usern }}"
+        mode: '0644'
+```
+
+```shell
+ansible-playbook  6_copyjob.yml -e "usern=bitroidsupp"
+ansible-playbook  6_copyjob.yml -e "usern=bitroidrel"
+ansible-playbook  6_copyjob.yml -e "usern=bitroidprod"
+```
+
+## 7_add_authorized_keys.yml
+
+```yml
+---
+- name: copy files from .ssh to /var/tmp
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: fetching keys from "{{ usern }}"
+      ansible.builtin.slurp:
+        src: "/var/tmp/{{ usern }}/id_rsa.pub"
+      register: keydata
+
+    - name: append key from fetched data
+      ansible.builtin.blockinfile:
+        path: "/home/{{ target_user }}/.ssh/authorized_keys"
+        block: |
+          ##server "{{ usern }}"
+          {{ keydata.content | b64decode }}
+        marker: ""
+```
+
+```shell
+ansible-playbook 7_add_authorized_keys.yml -e "usern=bitroidsupp target_user=bitroidpss"
+ansible-playbook 7_add_authorized_keys.yml -e "usern=bitroidprod target_user=bitroidpss"
+ansible-playbook 7_add_authorized_keys.yml -e "usern=bitroidrel target_user=bitroidpss"
+```
